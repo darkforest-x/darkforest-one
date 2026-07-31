@@ -12,7 +12,9 @@ candidate:
   bandwidth_atr_max: 0.35
   volatility_percentile_max: 0.40
 strategy:
+  version: fixed-policy-v1
   entry: next_bar_open
+  threshold: 0.0
   stop_atr: 2.0
   target_atr: 4.0
   max_holding_bars: 48

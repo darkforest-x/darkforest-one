@@ -1,24 +1,73 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
+import pytest
 
 from darkforest_x.candidate.ma_density import MaDensityDetector
 
 
+SIGNAL_TIME = datetime(2026, 7, 31, 6, 45, tzinfo=UTC)
+
+
+def detector() -> MaDensityDetector:
+    return MaDensityDetector(
+        bandwidth_atr_max=0.35,
+        volatility_percentile_max=0.40,
+        protocol_version="dx-15m-short-v1",
+    )
+
+
 def test_density_candidate_is_short_only() -> None:
-    detector = MaDensityDetector(bandwidth_atr_max=0.35)
-    candidate = detector.detect(
+    candidate = detector().detect(
         symbol="ETH-USDT-SWAP",
-        signal_time=datetime(2026, 7, 31, 6, 45, tzinfo=timezone.utc),
+        signal_time=SIGNAL_TIME,
         ma_bandwidth_atr=0.20,
+        volatility_percentile=0.20,
     )
     assert candidate is not None
     assert candidate.side == "short"
     assert candidate.source == "ma_density_rule"
+    assert candidate.protocol_version == "dx-15m-short-v1"
 
 
 def test_density_candidate_rejects_wide_band() -> None:
-    detector = MaDensityDetector(bandwidth_atr_max=0.35)
-    assert detector.detect(
+    assert detector().detect(
         symbol="ETH-USDT-SWAP",
-        signal_time=datetime(2026, 7, 31, 6, 45, tzinfo=timezone.utc),
+        signal_time=SIGNAL_TIME,
         ma_bandwidth_atr=0.60,
+        volatility_percentile=0.20,
     ) is None
+
+
+def test_density_candidate_rejects_high_volatility() -> None:
+    assert detector().detect(
+        symbol="ETH-USDT-SWAP",
+        signal_time=SIGNAL_TIME,
+        ma_bandwidth_atr=0.20,
+        volatility_percentile=0.60,
+    ) is None
+
+
+def test_detector_rejects_non_positive_limit() -> None:
+    with pytest.raises(ValueError, match="finite and positive"):
+        MaDensityDetector(
+            bandwidth_atr_max=0,
+            volatility_percentile_max=0.40,
+            protocol_version="dx-15m-short-v1",
+        )
+
+
+def test_candidate_id_is_deterministic() -> None:
+    first = detector().detect(
+        symbol="ETH-USDT-SWAP",
+        signal_time=SIGNAL_TIME,
+        ma_bandwidth_atr=0.20,
+        volatility_percentile=0.20,
+    )
+    second = detector().detect(
+        symbol="ETH-USDT-SWAP",
+        signal_time=SIGNAL_TIME,
+        ma_bandwidth_atr=0.10,
+        volatility_percentile=0.10,
+    )
+    assert first is not None and second is not None
+    assert first.candidate_id == second.candidate_id

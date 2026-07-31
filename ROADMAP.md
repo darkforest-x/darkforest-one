@@ -1,43 +1,81 @@
 # Roadmap
 
-## P0 — Protocol and skeleton
+The roadmap is sequential. A later phase does not start merely because code exists; the preceding
+phase must satisfy its acceptance gate.
 
-- [x] Freeze ETH-USDT-SWAP / 15m / short-only scope
-- [x] Add immutable domain contracts
-- [x] Add fail-closed configuration validation
-- [x] Add deterministic numerical candidate baseline
-- [x] Add causal replay stream skeleton
+## P0 — Foundation
 
-## P1 — Data and candidates
+- [x] Freeze ETH-USDT-SWAP / 15m / short-only / paper-only scope
+- [x] Add typed fail-closed configuration
+- [x] Add immutable domain contracts and explicit UTC time semantics
+- [x] Add deterministic numerical MA-density baseline
+- [x] Add causal feature and replay primitives
+- [x] Add data continuity validation and artifact hashing
+- [x] Add unit tests, CI, development rules, ADRs, and protocol documentation
 
-- [ ] Implement OKX historical and incremental bar ingestion
-- [ ] Persist canonical Parquet bars
-- [ ] Add gap, duplicate, freshness, and closed-bar validation
-- [ ] Build MA-density candidate dataset
-- [ ] Add matched random controls
+**Gate:** `make check` passes and the GitHub repository is the canonical source.
+
+## P1 — Canonical data and candidates
+
+- [ ] Implement OKX historical 15m bar ingestion
+- [ ] Implement idempotent incremental updates
+- [ ] Persist canonical Parquet snapshots with manifests
+- [ ] Reject gaps, duplicates, malformed OHLCV, stale tails, and unclosed bars
+- [ ] Build the causal MA-density candidate dataset
+- [ ] Add density diagnostics and matched random controls
+
+**Gate:** identical inputs produce identical bars, features, candidates, and hashes; no candidate
+can observe a future bar.
 
 ## P2 — Judgment
 
-- [ ] Generate fixed-protocol net-return labels
-- [ ] Train LightGBM regressor
+- [ ] Implement fixed-protocol next-bar-open labels
+- [ ] Record gross return, fees, slippage, and net return separately
+- [ ] Train a LightGBM net-return regressor
 - [ ] Add walk-forward train/calibration/test splits
-- [ ] Freeze threshold and model manifest
+- [ ] Freeze threshold, features, model, config, and source commit in a manifest
+- [ ] Compare accepted candidates with all candidates and matched controls
 
-## P3 — Replay
+**Gate:** improvement is stable across time folds and remains positive after conservative costs.
 
-- [ ] Implement next-bar-open entry
-- [ ] Implement pessimistic intrabar TP/SL resolution
-- [ ] Record fees, slippage, and immutable trade ledger
-- [ ] Reconcile replay results against labeling outputs
+## P3 — Deterministic replay
 
-## P4 — Paper
+- [ ] Implement next-bar-open short entry
+- [ ] Implement 2 ATR stop, 4 ATR target, and 48-bar timeout
+- [ ] Resolve same-bar TP/SL ambiguity pessimistically
+- [ ] Implement 0.20% stop-distance risk sizing and one-position limit
+- [ ] Write an immutable trade ledger
+- [ ] Reconcile replay trades with labeling outputs
 
-- [ ] Incremental closed-bar scheduler
-- [ ] Idempotent virtual order and position state
-- [ ] Restart-safe ledger
-- [ ] Replay/paper parity regression tests
+**Gate:** replay is deterministic, causal, cost-aware, and exactly reconcilable from the ledger.
 
-## P5 — Candidate plugins
+## P4 — Paper execution
 
-- [ ] Add causal right-edge YOLO adapter only after baseline validation
-- [ ] Compare numerical, YOLO, and hybrid candidates under identical controls
+- [ ] Poll only newly closed 15m bars
+- [ ] Add idempotent virtual order and position state
+- [ ] Make restart behavior deterministic
+- [ ] Share policy, cost, and exit semantics with replay
+- [ ] Add replay/paper parity regression tests
+- [ ] Accumulate a fresh protocol-specific forward sample from zero
+
+**Gate:** no duplicate decisions after restart and no unexplained replay/paper semantic divergence.
+
+## P5 — Candidate competition
+
+- [ ] Define the candidate plugin interface formally
+- [ ] Build a causal right-edge YOLO dataset outside the core
+- [ ] Add YOLO as a candidate adapter, not a pipeline dependency
+- [ ] Compare numerical, YOLO, and hybrid candidates under identical downstream controls
+
+**Gate:** a candidate source enters the core only when it improves economic base rate without
+uncontrolled firing density or distribution-shift failure.
+
+## Explicitly deferred
+
+- Multi-symbol or multi-timeframe trading
+- Long signals
+- Reinforcement learning
+- Transformer price prediction
+- Order-book or maker-queue simulation
+- Portfolio optimization
+- Real exchange order submission

@@ -1,6 +1,6 @@
 # darkforest-x
 
-Minimal causal research and paper-trading engine extracted from the larger Fable Trading project.
+A minimal causal research and paper-trading engine extracted from the larger Fable Trading project.
 
 ## Scope v0.1
 
@@ -9,9 +9,9 @@ Minimal causal research and paper-trading engine extracted from the larger Fable
 - Timeframe: 15m
 - Direction: short-only
 - Candidate source: numerical moving-average density detector
-- Judgment model: LightGBM regression
+- Judgment model: LightGBM regression (P2)
 - Execution: deterministic historical replay and paper simulation
-- Live trading: intentionally disabled
+- Live trading: intentionally absent
 
 ## Pipeline
 
@@ -28,16 +28,40 @@ closed 15m bars
 
 ## Development status
 
-The initial commit establishes the protocol, domain contracts, deterministic candidate baseline, configuration, tests, and CLI skeleton. Model training and OKX ingestion are explicit next milestones.
+P0 establishes the frozen protocol, typed domain contracts, strict fail-closed configuration,
+artifact fingerprints, deterministic candidate baseline, causal replay stream, CI, tests, and CLI.
+OKX ingestion and candidate-dataset construction are the next milestone.
 
-## Commands
+## Local setup
+
+Python 3.11 or 3.12 is recommended.
 
 ```bash
-python -m darkforest_x validate-config
-python -m darkforest_x demo-candidate
-pytest
+python -m venv .venv
+source .venv/bin/activate
+make setup
+make check
 ```
+
+Without installing the package, the current skeleton can be exercised with:
+
+```bash
+PYTHONPATH=src python -m darkforest_x validate-config
+PYTHONPATH=src python -m darkforest_x demo-candidate \
+  --bandwidth-atr 0.20 \
+  --volatility-percentile 0.20
+python -m pytest -q
+```
+
+## Documentation
+
+- [`ROADMAP.md`](ROADMAP.md): phased delivery plan and exit gates
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): module boundaries and dependency direction
+- [`docs/PROTOCOL.md`](docs/PROTOCOL.md): frozen `dx-15m-short-v1` semantics
+- [`docs/decisions/0001-minimal-causal-core.md`](docs/decisions/0001-minimal-causal-core.md): first architecture decision
+- [`AGENTS.md`](AGENTS.md): constraints for future coding agents
 
 ## Safety boundary
 
-This repository must not submit real exchange orders in v0.1. Research results do not enter the active pipeline without a new protocol version and regression tests.
+This repository must not submit real exchange orders in v0.1. Research results do not enter
+replay or paper without a versioned protocol or manifest and regression tests.
