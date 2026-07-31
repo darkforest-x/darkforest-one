@@ -1,4 +1,4 @@
-.PHONY: setup install test lint check validate demo clean
+.PHONY: setup install test lint typecheck check validate demo clean
 
 setup: install
 
@@ -11,7 +11,10 @@ test:
 lint:
 	python -m ruff check src tests
 
-check: lint test validate
+typecheck:
+	python -m mypy src
+
+check: lint typecheck test validate
 
 validate:
 	PYTHONPATH=src python -m darkforest_x validate-config
