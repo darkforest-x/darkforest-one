@@ -1,4 +1,4 @@
-# Frozen Protocol: dx-15m-short-v1
+# Frozen Protocol: df1-eth-15m-short-v1
 
 ## Market scope
 

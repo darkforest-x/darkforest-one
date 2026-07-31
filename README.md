@@ -1,4 +1,4 @@
-# darkforest-x
+# Darkforest One
 
 A minimal causal research and paper-trading engine extracted from the larger Fable Trading project.
 
@@ -43,21 +43,23 @@ make setup
 make check
 ```
 
-Without installing the package, the current skeleton can be exercised with:
+After installation, the current skeleton can be exercised with:
 
 ```bash
-PYTHONPATH=src python -m darkforest_x validate-config
-PYTHONPATH=src python -m darkforest_x demo-candidate \
+dfone validate-config
+dfone demo-candidate \
   --bandwidth-atr 0.20 \
   --volatility-percentile 0.20
 python -m pytest -q
 ```
 
+The equivalent module entry point is `python -m darkforest_one`.
+
 ## Documentation
 
 - [`ROADMAP.md`](ROADMAP.md): phased delivery plan and exit gates
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): module boundaries and dependency direction
-- [`docs/PROTOCOL.md`](docs/PROTOCOL.md): frozen `dx-15m-short-v1` semantics
+- [`docs/PROTOCOL.md`](docs/PROTOCOL.md): frozen `df1-eth-15m-short-v1` semantics
 - [`docs/decisions/0001-minimal-causal-core.md`](docs/decisions/0001-minimal-causal-core.md): first architecture decision
 - [`AGENTS.md`](AGENTS.md): constraints for future coding agents
 

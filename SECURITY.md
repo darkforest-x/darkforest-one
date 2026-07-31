@@ -1,6 +1,6 @@
 # Security and trading safety
 
-Darkforest-X v0.1 is paper-only. It must not submit real orders.
+Darkforest One v0.1 is paper-only. It must not submit real orders.
 
 - Never commit API keys, account identifiers, cookies, private endpoints, or `.env` files.
 - Use read-only credentials when market-data authentication is eventually required.

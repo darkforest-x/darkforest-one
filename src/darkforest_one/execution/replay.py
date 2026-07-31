@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
 
-from darkforest_x.domain.bar import Bar
+from darkforest_one.domain.bar import Bar
 
 
 class ReplayStream:

@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pandas.testing as pdt
 
-from darkforest_x.features.moving_averages import add_moving_average_features
+from darkforest_one.features.moving_averages import add_moving_average_features
 
 
 def price_frame(rows: int = 160) -> pd.DataFrame:

@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
-from darkforest_x.domain.bar import Bar
+from darkforest_one.domain.bar import Bar
 
 
 def make_bar(*, offset: int = 0) -> Bar:

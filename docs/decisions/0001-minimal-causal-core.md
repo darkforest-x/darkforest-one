@@ -11,7 +11,7 @@ created or destroyed economic value.
 
 ## Decision
 
-Create Darkforest-X as a separate repository with one frozen protocol:
+Create Darkforest One as a separate repository with one frozen protocol:
 ETH-USDT-SWAP, 15m, short-only, numerical MA-density candidates, LightGBM judgment,
 deterministic replay, and paper execution. Live orders and scope expansion are excluded.
 

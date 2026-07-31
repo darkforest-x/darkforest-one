@@ -1,4 +1,4 @@
-from darkforest_x.cli import main
+from darkforest_one.cli import main
 
 if __name__ == "__main__":
     main()

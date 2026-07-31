@@ -4,7 +4,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from darkforest_x.governance.config import load_config, validate_config
+from darkforest_one.governance.config import load_config, validate_config
 
 
 def test_base_config_is_safe_and_stable() -> None:

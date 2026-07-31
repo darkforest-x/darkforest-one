@@ -1,6 +1,6 @@
 project:
-  name: darkforest-x
-  protocol_version: dx-15m-short-v1
+  name: darkforest-one
+  protocol_version: df1-eth-15m-short-v1
 market:
   exchange: okx
   symbol: ETH-USDT-SWAP

@@ -2,7 +2,7 @@
 
 ## Design objective
 
-`darkforest-x` is a deliberately narrow vertical slice extracted from `fable-trading`. It exists to answer whether one causal ETH 15-minute short signal can survive selection, costs, replay, and forward paper validation.
+`darkforest-one` is a deliberately narrow vertical slice extracted from `fable-trading`. It exists to answer whether one causal ETH 15-minute short signal can survive selection, costs, replay, and forward paper validation.
 
 ## Main flow
 

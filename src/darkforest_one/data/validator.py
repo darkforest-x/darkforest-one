@@ -4,7 +4,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from darkforest_x.domain.bar import Bar
+from darkforest_one.domain.bar import Bar
 
 
 @dataclass(frozen=True, slots=True)

@@ -17,10 +17,10 @@ typecheck:
 check: lint typecheck test validate
 
 validate:
-	PYTHONPATH=src python -m darkforest_x validate-config
+	PYTHONPATH=src python -m darkforest_one validate-config
 
 demo:
-	PYTHONPATH=src python -m darkforest_x demo-candidate --bandwidth-atr 0.20 --volatility-percentile 0.20
+	PYTHONPATH=src python -m darkforest_one demo-candidate --bandwidth-atr 0.20 --volatility-percentile 0.20
 
 clean:
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +

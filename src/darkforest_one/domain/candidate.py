@@ -33,6 +33,6 @@ class Candidate:
         if self.signal_time.tzinfo is None or self.signal_time.utcoffset() != timedelta(0):
             raise ValueError("signal_time must be timezone-aware UTC")
         if self.side != "short":
-            raise ValueError("darkforest-x v0.1 is short-only")
+            raise ValueError("darkforest-one v0.1 is short-only")
         if not isfinite(self.confidence) or not 0.0 <= self.confidence <= 1.0:
             raise ValueError("confidence must be finite and within [0, 1]")

@@ -4,12 +4,12 @@ import argparse
 from datetime import UTC, datetime
 from pathlib import Path
 
-from darkforest_x.candidate.ma_density import MaDensityDetector
-from darkforest_x.governance.config import load_config
+from darkforest_one.candidate.ma_density import MaDensityDetector
+from darkforest_one.governance.config import load_config
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="dx", description="darkforest-x CLI")
+    parser = argparse.ArgumentParser(prog="dfone", description="Darkforest One CLI")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     validate = subparsers.add_parser("validate-config", help="validate the frozen protocol config")

@@ -3,8 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from math import isfinite
 
-from darkforest_x.domain.decision import Decision
-from darkforest_x.domain.prediction import Prediction
+from darkforest_one.domain.decision import Decision
+from darkforest_one.domain.prediction import Prediction
 
 
 @dataclass(frozen=True, slots=True)

@@ -1,6 +1,12 @@
 # Changelog
 
-All notable changes to Darkforest-X will be documented here.
+All notable changes to Darkforest One will be documented here.
+
+## Unreleased
+
+- Rename the project to Darkforest One.
+- Rename the Python package to `darkforest_one` and the CLI to `dfone`.
+- Freeze the initial protocol identifier as `df1-eth-15m-short-v1`.
 
 ## 0.1.0 — Foundation
 

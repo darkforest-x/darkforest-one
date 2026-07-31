@@ -2,8 +2,8 @@ from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
-from darkforest_x.data.validator import validate_bar_sequence
-from darkforest_x.domain.bar import Bar
+from darkforest_one.data.validator import validate_bar_sequence
+from darkforest_one.domain.bar import Bar
 
 
 def bar_at(open_time: datetime) -> Bar:

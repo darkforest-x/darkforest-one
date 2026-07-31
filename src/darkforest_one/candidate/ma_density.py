@@ -5,14 +5,14 @@ from datetime import datetime
 from hashlib import sha256
 from math import isfinite
 
-from darkforest_x.domain.candidate import Candidate
+from darkforest_one.domain.candidate import Candidate
 
 
 @dataclass(frozen=True, slots=True)
 class MaDensityDetector:
     bandwidth_atr_max: float
     volatility_percentile_max: float
-    protocol_version: str = "dx-15m-short-v1"
+    protocol_version: str = "df1-eth-15m-short-v1"
     source_version: str = "ma-density-v1"
     timeframe: str = "15m"
 

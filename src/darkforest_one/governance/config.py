@@ -8,7 +8,7 @@ from typing import Literal, Self
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-REQUIRED_PROTOCOL = "dx-15m-short-v1"
+REQUIRED_PROTOCOL = "df1-eth-15m-short-v1"
 REQUIRED_MARKET = {
     "exchange": "okx",
     "symbol": "ETH-USDT-SWAP",
@@ -22,8 +22,8 @@ class StrictModel(BaseModel):
 
 
 class ProjectConfig(StrictModel):
-    name: Literal["darkforest-x"]
-    protocol_version: Literal["dx-15m-short-v1"]
+    name: Literal["darkforest-one"]
+    protocol_version: Literal["df1-eth-15m-short-v1"]
 
 
 class MarketConfig(StrictModel):

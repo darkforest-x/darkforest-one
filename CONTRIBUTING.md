@@ -1,6 +1,6 @@
 # Contributing
 
-Darkforest-X is intentionally narrow. Contributions should strengthen causal correctness,
+Darkforest One is intentionally narrow. Contributions should strengthen causal correctness,
 reproducibility, or the single approved pipeline rather than broaden scope.
 
 ## Local setup

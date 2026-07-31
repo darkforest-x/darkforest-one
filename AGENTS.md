@@ -2,7 +2,7 @@
 
 ## Mission
 
-Build `darkforest-x` as a small, causal, reproducible research and paper-trading engine. The v0.1 scope is deliberately frozen to OKX `ETH-USDT-SWAP`, 15-minute closed bars, and short-only decisions.
+Build `darkforest-one` as a small, causal, reproducible research and paper-trading engine. The v0.1 scope is deliberately frozen to OKX `ETH-USDT-SWAP`, 15-minute closed bars, and short-only decisions.
 
 ## Non-negotiable boundaries
 
