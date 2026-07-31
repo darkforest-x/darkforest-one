@@ -1,0 +1,25 @@
+project:
+  name: darkforest-x
+  protocol_version: dx-15m-short-v1
+market:
+  exchange: okx
+  symbol: ETH-USDT-SWAP
+  timeframe: 15m
+  side: short
+candidate:
+  type: ma_density
+  version: ma-density-v1
+  bandwidth_atr_max: 0.35
+  volatility_percentile_max: 0.40
+strategy:
+  entry: next_bar_open
+  stop_atr: 2.0
+  target_atr: 4.0
+  max_holding_bars: 48
+  risk_fraction: 0.002
+  max_positions: 1
+costs:
+  fee_bps_round_trip: 8.0
+  slippage_bps_round_trip: 4.0
+safety:
+  live_orders_enabled: false
