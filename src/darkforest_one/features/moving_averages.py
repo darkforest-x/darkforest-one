@@ -3,7 +3,6 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-
 MA_COLUMNS = ("sma20", "sma60", "sma120", "ema20", "ema60", "ema120")
 
 
@@ -29,7 +28,7 @@ def add_moving_average_features(frame: pd.DataFrame) -> pd.DataFrame:
     ).max(axis=1)
     result["atr14"] = true_range.rolling(14).mean()
 
-    ma_values = result.loc[:, MA_COLUMNS]
+    ma_values = result.loc[:, list(MA_COLUMNS)]
     result["ma_bandwidth"] = ma_values.max(axis=1) - ma_values.min(axis=1)
     result["ma_bandwidth_atr"] = result["ma_bandwidth"] / result["atr14"].replace(0, np.nan)
     result["ma_center"] = ma_values.mean(axis=1)

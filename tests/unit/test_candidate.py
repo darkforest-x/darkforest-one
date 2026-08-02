@@ -4,7 +4,6 @@ import pytest
 
 from darkforest_one.candidate.ma_density import MaDensityDetector
 
-
 SIGNAL_TIME = datetime(2026, 7, 31, 6, 45, tzinfo=UTC)
 
 
