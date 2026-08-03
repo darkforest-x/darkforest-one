@@ -29,14 +29,18 @@ can observe a future bar.
 
 ## P2 — Judgment
 
-- [ ] Implement fixed-protocol next-bar-open labels
-- [ ] Record gross return, fees, slippage, and net return separately
-- [ ] Train a LightGBM net-return regressor
-- [ ] Add walk-forward train/calibration/test splits
-- [ ] Freeze threshold, features, model, config, and source commit in a manifest
-- [ ] Compare accepted candidates with all candidates and matched controls
+- [x] Implement fixed-protocol next-bar-open labels
+- [x] Record gross return, fees, slippage, and net return separately
+- [x] Train a LightGBM net-return regressor
+- [x] Add walk-forward train/calibration/test splits
+- [x] Freeze threshold, features, model, config, and source commit in a manifest
+- [x] Compare accepted candidates with all candidates and matched controls
 
 **Gate:** improvement is stable across time folds and remains positive after conservative costs.
+
+**Current result:** implementation complete, but the initial pre-holdout real-data evaluation does
+not pass the gate. P3 must not start until a new, predeclared P2 protocol variant passes without
+tuning against the frozen holdout.
 
 ## P3 — Deterministic replay
 

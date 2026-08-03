@@ -33,7 +33,10 @@ artifact fingerprints, deterministic candidate baseline, causal replay stream, C
 P1-A adds public OKX history ingestion, idempotent incremental updates, canonical Parquet
 snapshots, lineage manifests, and strict closed-bar continuity/freshness checks. P1-B adds the
 causal MA-density dataset, deterministic density diagnostics, exact-stratum matched random
-controls, and a second fail-closed artifact manifest. P2 judgment modeling is the next milestone.
+controls, and a second fail-closed artifact manifest. P2 adds fixed next-bar-open labels,
+separated costs, purged LightGBM walk-forward evaluation, matched-control comparison, and a third
+fail-closed artifact manifest. The first real-data P2 run is reproducible but does not pass the
+economic promotion gate, so P3 remains blocked.
 
 ## Local setup
 
@@ -62,6 +65,10 @@ dfone data validate
 # Offline: reads only the verified canonical snapshot.
 dfone candidates build
 dfone candidates validate
+
+# Offline development only; refuses data beyond the frozen P2 cutoff.
+dfone judgment build
+dfone judgment validate
 ```
 
 The equivalent module entry point is `python -m darkforest_one`.
@@ -74,6 +81,7 @@ The equivalent module entry point is `python -m darkforest_one`.
 - [`docs/decisions/0001-minimal-causal-core.md`](docs/decisions/0001-minimal-causal-core.md): first architecture decision
 - [`docs/decisions/0002-canonical-okx-data.md`](docs/decisions/0002-canonical-okx-data.md): canonical data decision
 - [`docs/decisions/0003-causal-candidates-and-controls.md`](docs/decisions/0003-causal-candidates-and-controls.md): P1-B candidate and control decision
+- [`docs/decisions/0004-fixed-labels-and-walk-forward.md`](docs/decisions/0004-fixed-labels-and-walk-forward.md): P2 labels, splits, and judgment decision
 - [`AGENTS.md`](AGENTS.md): constraints for future coding agents
 
 ## Safety boundary
