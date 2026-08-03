@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, timedelta
 from hashlib import sha256
 from pathlib import Path
 from typing import Literal, Self
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 REQUIRED_PROTOCOL = "df1-eth-15m-short-v1"
 REQUIRED_MARKET = {
@@ -31,6 +32,36 @@ class MarketConfig(StrictModel):
     symbol: Literal["ETH-USDT-SWAP"]
     timeframe: Literal["15m"]
     side: Literal["short"]
+
+
+class DataConfig(StrictModel):
+    history_start: datetime
+    canonical_path: Path
+    manifest_path: Path
+    request_limit: int = Field(ge=1, le=300)
+    timeout_seconds: float = Field(gt=0.0, le=60.0)
+    max_retries: int = Field(ge=0, le=10)
+    request_interval_seconds: float = Field(ge=0.1)
+    stale_after_bars: int = Field(ge=0, le=8)
+
+    @field_validator("history_start")
+    @classmethod
+    def validate_history_start(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() != timedelta(0):
+            raise ValueError("history_start must be timezone-aware UTC")
+        if value.minute % 15 != 0 or any((value.second, value.microsecond)):
+            raise ValueError("history_start must align to a 15-minute boundary")
+        return value
+
+    @model_validator(mode="after")
+    def validate_paths(self) -> Self:
+        if self.canonical_path == self.manifest_path:
+            raise ValueError("canonical_path and manifest_path must be different")
+        if self.canonical_path.suffix != ".parquet":
+            raise ValueError("canonical_path must end in .parquet")
+        if self.manifest_path.suffix != ".json":
+            raise ValueError("manifest_path must end in .json")
+        return self
 
 
 class CandidateConfig(StrictModel):
@@ -69,6 +100,7 @@ class SafetyConfig(StrictModel):
 class AppConfig(StrictModel):
     project: ProjectConfig
     market: MarketConfig
+    data: DataConfig
     candidate: CandidateConfig
     strategy: StrategyConfig
     costs: CostConfig
@@ -81,6 +113,18 @@ class AppConfig(StrictModel):
     def fingerprint(self) -> str:
         payload = json.dumps(
             self.model_dump(mode="json"),
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        return sha256(payload.encode("utf-8")).hexdigest()
+
+    def data_fingerprint(self) -> str:
+        payload = json.dumps(
+            {
+                "protocol_version": self.protocol_version,
+                "market": self.market.model_dump(mode="json"),
+                "data": self.data.model_dump(mode="json"),
+            },
             sort_keys=True,
             separators=(",", ":"),
         )

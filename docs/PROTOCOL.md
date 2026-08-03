@@ -7,6 +7,10 @@
 - Timeframe: 15 minutes
 - Direction: short only
 - Input: closed OHLCV bars in UTC
+- Canonical history start: `2024-01-01T00:00:00Z`
+- Canonical storage: contiguous 15m Parquet snapshot plus a verified lineage manifest
+- Canonical volume: OKX `vol` field; for the swap instrument this is contract volume
+- Data lineage hash: protocol + market + data configuration only
 
 ## Candidate baseline
 

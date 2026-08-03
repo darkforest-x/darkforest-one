@@ -15,6 +15,7 @@ dist/
 !.env.example
 data/**/*.parquet
 data/**/*.csv
+data/**/*.json
 models/registry/*
 !models/registry/.gitkeep
 reports/generated/*
