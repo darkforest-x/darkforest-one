@@ -29,6 +29,32 @@ candidate:
   dataset_path: data/research/candidates/ma-density-v1/samples.parquet
   diagnostics_path: data/research/candidates/ma-density-v1/diagnostics.json
   manifest_path: data/research/candidates/ma-density-v1/manifest.json
+judgment:
+  label_version: fixed-next-bar-open-v1
+  model_version: lgbm-net-return-v1
+  development_cutoff: 2026-05-04T00:00:00Z
+  feature_columns:
+    - ma_bandwidth_atr
+    - volatility_percentile
+    - normalized_atr14
+    - price_distance_to_ma_center
+    - candidate_confidence
+  labels_path: data/research/judgment/lgbm-net-return-v1/labels.parquet
+  predictions_path: data/research/judgment/lgbm-net-return-v1/predictions.parquet
+  metrics_path: data/research/judgment/lgbm-net-return-v1/metrics.json
+  manifest_path: data/research/judgment/lgbm-net-return-v1/manifest.json
+  model_path: models/registry/lgbm-net-return-v1.txt
+  min_train_samples: 20
+  calibration_samples: 8
+  test_samples: 8
+  step_samples: 8
+  random_seed: 1729
+  n_estimators: 300
+  learning_rate: 0.03
+  num_leaves: 7
+  max_depth: 3
+  min_child_samples: 5
+  early_stopping_rounds: 25
 strategy:
   version: fixed-policy-v1
   entry: next_bar_open

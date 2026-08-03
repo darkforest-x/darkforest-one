@@ -1,38 +1,46 @@
-.PHONY: setup install test lint typecheck check validate demo data-update data-validate candidates-build candidates-validate clean
+.PHONY: setup install test lint typecheck check validate demo data-update data-validate candidates-build candidates-validate judgment-build judgment-validate clean
+
+PYTHON ?= python
 
 setup: install
 
 install:
-	python -m pip install -e ".[dev]"
+	$(PYTHON) -m pip install -e ".[dev,ml]"
 
 test:
-	python -m pytest -q
+	$(PYTHON) -m pytest -q
 
 lint:
-	python -m ruff check src tests
+	$(PYTHON) -m ruff check src tests
 
 typecheck:
-	python -m mypy src
+	$(PYTHON) -m mypy src
 
 check: lint typecheck test validate
 
 validate:
-	PYTHONPATH=src python -m darkforest_one validate-config
+	PYTHONPATH=src $(PYTHON) -m darkforest_one validate-config
 
 demo:
-	PYTHONPATH=src python -m darkforest_one demo-candidate --bandwidth-atr 0.20 --volatility-percentile 0.20
+	PYTHONPATH=src $(PYTHON) -m darkforest_one demo-candidate --bandwidth-atr 0.20 --volatility-percentile 0.20
 
 data-update:
-	PYTHONPATH=src python -m darkforest_one data update
+	PYTHONPATH=src $(PYTHON) -m darkforest_one data update
 
 data-validate:
-	PYTHONPATH=src python -m darkforest_one data validate
+	PYTHONPATH=src $(PYTHON) -m darkforest_one data validate
 
 candidates-build:
-	PYTHONPATH=src python -m darkforest_one candidates build
+	PYTHONPATH=src $(PYTHON) -m darkforest_one candidates build
 
 candidates-validate:
-	PYTHONPATH=src python -m darkforest_one candidates validate
+	PYTHONPATH=src $(PYTHON) -m darkforest_one candidates validate
+
+judgment-build:
+	PYTHONPATH=src $(PYTHON) -m darkforest_one judgment build
+
+judgment-validate:
+	PYTHONPATH=src $(PYTHON) -m darkforest_one judgment validate
 
 clean:
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +
