@@ -19,7 +19,10 @@ closed canonical bar
 
 ## Module contracts
 
-- `data`: acquire, canonicalize, persist, and validate closed bars.
+- `data`: acquire, canonicalize, persist, and validate closed bars. Exchange payloads terminate
+  at `OkxHistoryClient`; downstream code receives only validated `Bar` objects. Canonical snapshots
+  are a verified Parquet plus JSON manifest pair; each file is replaced atomically, and any
+  interrupted pair update fails closed on the next read.
 - `features`: produce point-in-time features from available history only.
 - `candidate`: propose opportunities; it does not decide whether to trade.
 - `judgment`: estimate net outcome under the frozen execution protocol.
@@ -37,3 +40,19 @@ Domain objects have no infrastructure dependencies. Candidate, judgment, strateg
 - `replay`: historical bars are yielded one at a time.
 - `paper`: only newly closed bars are processed; no exchange order is submitted.
 - `live`: intentionally absent in v0.1.
+
+## Canonical data update
+
+```text
+OKX public history-candles
+  -> parse confirmed rows only
+  -> validate UTC 15m OHLCV
+  -> overlap one existing bar
+  -> reject conflicting duplicates
+  -> validate full continuity and tail freshness
+  -> replace verified Parquet + manifest files with fail-closed recovery
+```
+
+Initial history begins at `2024-01-01T00:00:00Z`. Incremental runs request an overlap from the
+last stored candle so a changed exchange row cannot be silently accepted. An identical overlap is
+deduplicated; a conflicting overlap aborts the update.

@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from darkforest_one.data.validator import validate_bar_sequence
+from darkforest_one.data.validator import validate_bar_sequence, validate_closed_tail
 from darkforest_one.domain.bar import Bar
 
 
@@ -33,3 +33,23 @@ def test_validate_sequence_rejects_gap() -> None:
     start = datetime(2026, 7, 31, 6, 0, tzinfo=UTC)
     with pytest.raises(ValueError, match="gap or overlap"):
         validate_bar_sequence([bar_at(start), bar_at(start + timedelta(minutes=30))])
+
+
+def test_validate_closed_tail_rejects_unclosed_bar() -> None:
+    start = datetime(2026, 7, 31, 6, 0, tzinfo=UTC)
+    with pytest.raises(ValueError, match="unclosed"):
+        validate_closed_tail(
+            [bar_at(start)],
+            as_of=start + timedelta(minutes=10),
+            stale_after_bars=0,
+        )
+
+
+def test_validate_closed_tail_rejects_stale_tail() -> None:
+    start = datetime(2026, 7, 31, 6, 0, tzinfo=UTC)
+    with pytest.raises(ValueError, match="stale by 2 bars"):
+        validate_closed_tail(
+            [bar_at(start)],
+            as_of=start + timedelta(minutes=45),
+            stale_after_bars=1,
+        )

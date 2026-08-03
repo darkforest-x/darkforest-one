@@ -1,4 +1,4 @@
-.PHONY: setup install test lint typecheck check validate demo clean
+.PHONY: setup install test lint typecheck check validate demo data-update data-validate clean
 
 setup: install
 
@@ -21,6 +21,12 @@ validate:
 
 demo:
 	PYTHONPATH=src python -m darkforest_one demo-candidate --bandwidth-atr 0.20 --volatility-percentile 0.20
+
+data-update:
+	PYTHONPATH=src python -m darkforest_one data update
+
+data-validate:
+	PYTHONPATH=src python -m darkforest_one data validate
 
 clean:
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +

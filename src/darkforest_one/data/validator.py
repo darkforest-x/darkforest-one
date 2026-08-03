@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from darkforest_one.domain.bar import Bar
 
@@ -58,3 +58,40 @@ def validate_bar_sequence(
         start_time=first.open_time,
         end_time=materialized[-1].close_time,
     )
+
+
+def latest_closed_boundary(*, as_of: datetime, interval: timedelta) -> datetime:
+    if as_of.tzinfo is None or as_of.utcoffset() != timedelta(0):
+        raise ValueError("as_of must be timezone-aware UTC")
+    if interval <= timedelta(0):
+        raise ValueError("interval must be positive")
+    interval_seconds = int(interval.total_seconds())
+    if interval_seconds <= 0 or interval.total_seconds() != interval_seconds:
+        raise ValueError("interval must contain a whole positive number of seconds")
+    epoch_seconds = int(as_of.timestamp())
+    boundary_seconds = epoch_seconds - (epoch_seconds % interval_seconds)
+    return datetime.fromtimestamp(boundary_seconds, tz=UTC)
+
+
+def validate_closed_tail(
+    bars: Iterable[Bar],
+    *,
+    as_of: datetime,
+    expected_interval: timedelta = timedelta(minutes=15),
+    stale_after_bars: int = 2,
+) -> None:
+    if stale_after_bars < 0:
+        raise ValueError("stale_after_bars cannot be negative")
+    materialized = tuple(bars)
+    validate_bar_sequence(materialized, expected_interval=expected_interval)
+    latest = materialized[-1]
+    if any(bar.close_time > as_of or bar.available_time > as_of for bar in materialized):
+        raise ValueError("bar sequence contains an unclosed or unavailable bar")
+
+    expected_close = latest_closed_boundary(as_of=as_of, interval=expected_interval)
+    lag = expected_close - latest.close_time
+    if lag < timedelta(0):
+        raise ValueError("bar tail extends beyond the latest closed boundary")
+    if lag > expected_interval * stale_after_bars:
+        lag_bars = int(lag / expected_interval)
+        raise ValueError(f"bar tail is stale by {lag_bars} bars")

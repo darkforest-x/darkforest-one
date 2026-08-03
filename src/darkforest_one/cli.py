@@ -1,11 +1,60 @@
 from __future__ import annotations
 
 import argparse
-from datetime import UTC, datetime
+import json
+import subprocess
+from dataclasses import asdict
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from darkforest_one.candidate.ma_density import MaDensityDetector
-from darkforest_one.governance.config import load_config
+from darkforest_one.data.canonical import CanonicalBarStore
+from darkforest_one.data.okx_client import OkxHistoryClient, UrllibJsonTransport
+from darkforest_one.data.service import update_canonical_bars, validate_canonical_bars
+from darkforest_one.governance.config import AppConfig, load_config
+
+
+def _add_config_argument(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--config", default="configs/base.yaml")
+
+
+def _parse_as_of(raw: str | None) -> datetime:
+    if raw is None:
+        return datetime.now(UTC)
+    parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    if parsed.tzinfo is None or parsed.utcoffset() != timedelta(0):
+        raise ValueError("--as-of must be timezone-aware UTC")
+    return parsed
+
+
+def _resolve_source_commit(explicit: str | None) -> str:
+    if explicit:
+        return explicit
+    status = subprocess.run(
+        ["git", "status", "--porcelain"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if status.returncode != 0 or status.stdout.strip():
+        raise RuntimeError("tracked worktree must be clean; commit changes or pass --source-commit")
+    process = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    commit = process.stdout.strip()
+    if process.returncode != 0 or not commit:
+        raise RuntimeError("cannot resolve source commit; pass --source-commit explicitly")
+    return commit
+
+
+def _canonical_store(config: AppConfig) -> CanonicalBarStore:
+    return CanonicalBarStore(
+        parquet_path=config.data.canonical_path,
+        manifest_path=config.data.manifest_path,
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -13,13 +62,58 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     validate = subparsers.add_parser("validate-config", help="validate the frozen protocol config")
-    validate.add_argument("--config", default="configs/base.yaml")
+    _add_config_argument(validate)
 
     demo = subparsers.add_parser("demo-candidate", help="run the numerical candidate contract")
-    demo.add_argument("--config", default="configs/base.yaml")
+    _add_config_argument(demo)
     demo.add_argument("--bandwidth-atr", type=float, default=0.20)
     demo.add_argument("--volatility-percentile", type=float, default=0.20)
+
+    data = subparsers.add_parser("data", help="manage canonical closed-bar data")
+    data_subparsers = data.add_subparsers(dest="data_command", required=True)
+
+    data_update = data_subparsers.add_parser(
+        "update",
+        help="backfill or incrementally update the canonical OKX snapshot",
+    )
+    _add_config_argument(data_update)
+    data_update.add_argument("--as-of", help="UTC ISO-8601 cutoff; defaults to current time")
+    data_update.add_argument("--source-commit")
+
+    data_validate = data_subparsers.add_parser(
+        "validate",
+        help="verify the canonical parquet, manifest, continuity, and freshness",
+    )
+    _add_config_argument(data_validate)
+    data_validate.add_argument("--as-of", help="UTC ISO-8601 cutoff; defaults to current time")
     return parser
+
+
+def _run_data_command(args: argparse.Namespace, config: AppConfig) -> None:
+    as_of = _parse_as_of(args.as_of)
+    store = _canonical_store(config)
+    if args.data_command == "validate":
+        manifest = validate_canonical_bars(config=config, store=store, as_of=as_of)
+        print(json.dumps(asdict(manifest), indent=2, sort_keys=True))
+        return
+
+    transport = UrllibJsonTransport(max_retries=config.data.max_retries)
+    client = OkxHistoryClient(
+        transport=transport,
+        instrument=config.market.symbol,
+        timeframe=config.market.timeframe,
+        page_limit=config.data.request_limit,
+        timeout_seconds=config.data.timeout_seconds,
+        request_interval_seconds=config.data.request_interval_seconds,
+    )
+    result = update_canonical_bars(
+        config=config,
+        client=client,
+        store=store,
+        as_of=as_of,
+        source_commit=_resolve_source_commit(args.source_commit),
+    )
+    print(json.dumps(asdict(result), indent=2, sort_keys=True))
 
 
 def main() -> None:
@@ -30,6 +124,10 @@ def main() -> None:
             f"valid protocol={config.protocol_version} "
             f"config_sha256={config.fingerprint()} live_orders=false"
         )
+        return
+
+    if args.command == "data":
+        _run_data_command(args, config)
         return
 
     detector = MaDensityDetector(

@@ -30,7 +30,9 @@ closed 15m bars
 
 P0 establishes the frozen protocol, typed domain contracts, strict fail-closed configuration,
 artifact fingerprints, deterministic candidate baseline, causal replay stream, CI, tests, and CLI.
-OKX ingestion and candidate-dataset construction are the next milestone.
+P1-A adds public OKX history ingestion, idempotent incremental updates, canonical Parquet
+snapshots, lineage manifests, and strict closed-bar continuity/freshness checks. Candidate-dataset
+construction and matched controls remain the next milestone.
 
 ## Local setup
 
@@ -51,6 +53,10 @@ dfone demo-candidate \
   --bandwidth-atr 0.20 \
   --volatility-percentile 0.20
 python -m pytest -q
+
+# Public market data only; no API key is required.
+dfone data update
+dfone data validate
 ```
 
 The equivalent module entry point is `python -m darkforest_one`.
@@ -61,9 +67,11 @@ The equivalent module entry point is `python -m darkforest_one`.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): module boundaries and dependency direction
 - [`docs/PROTOCOL.md`](docs/PROTOCOL.md): frozen `df1-eth-15m-short-v1` semantics
 - [`docs/decisions/0001-minimal-causal-core.md`](docs/decisions/0001-minimal-causal-core.md): first architecture decision
+- [`docs/decisions/0002-canonical-okx-data.md`](docs/decisions/0002-canonical-okx-data.md): canonical data decision
 - [`AGENTS.md`](AGENTS.md): constraints for future coding agents
 
 ## Safety boundary
 
 This repository must not submit real exchange orders in v0.1. Research results do not enter
-replay or paper without a versioned protocol or manifest and regression tests.
+replay or paper without a versioned protocol or manifest and regression tests. Generated market
+data and manifests stay outside Git history.

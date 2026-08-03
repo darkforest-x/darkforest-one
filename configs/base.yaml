@@ -6,6 +6,15 @@ market:
   symbol: ETH-USDT-SWAP
   timeframe: 15m
   side: short
+data:
+  history_start: 2024-01-01T00:00:00Z
+  canonical_path: data/canonical/okx/ETH-USDT-SWAP/15m/bars.parquet
+  manifest_path: data/canonical/okx/ETH-USDT-SWAP/15m/manifest.json
+  request_limit: 300
+  timeout_seconds: 20.0
+  max_retries: 5
+  request_interval_seconds: 0.12
+  stale_after_bars: 2
 candidate:
   type: ma_density
   version: ma-density-v1
