@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from hashlib import sha256
 from itertools import chain
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from uuid import uuid4
 
 import pandas as pd
@@ -58,20 +58,21 @@ def frame_to_bars(frame: pd.DataFrame) -> tuple[Bar, ...]:
         normalized[column] = pd.to_datetime(normalized[column], utc=True)
     normalized = normalized.sort_values("open_time", kind="stable").reset_index(drop=True)
 
+    records = cast(list[dict[str, Any]], normalized.to_dict(orient="records"))
     bars = tuple(
         Bar(
-            symbol=str(row.symbol),
-            timeframe=str(row.timeframe),
-            open_time=row.open_time.to_pydatetime(),
-            close_time=row.close_time.to_pydatetime(),
-            available_time=row.available_time.to_pydatetime(),
-            open=float(row.open),
-            high=float(row.high),
-            low=float(row.low),
-            close=float(row.close),
-            volume=float(row.volume),
+            symbol=str(row["symbol"]),
+            timeframe=str(row["timeframe"]),
+            open_time=pd.Timestamp(row["open_time"]).to_pydatetime(),
+            close_time=pd.Timestamp(row["close_time"]).to_pydatetime(),
+            available_time=pd.Timestamp(row["available_time"]).to_pydatetime(),
+            open=float(row["open"]),
+            high=float(row["high"]),
+            low=float(row["low"]),
+            close=float(row["close"]),
+            volume=float(row["volume"]),
         )
-        for row in normalized.itertuples(index=False)
+        for row in records
     )
     validate_bar_sequence(bars)
     return bars
@@ -229,7 +230,7 @@ class CanonicalBarStore:
         if actual_parquet_sha != manifest.parquet_sha256:
             raise ValueError("canonical parquet SHA-256 does not match manifest")
 
-        bars = frame_to_bars(pd.read_parquet(self.parquet_path, engine="pyarrow"))
+        bars = frame_to_bars(pd.read_parquet(self.parquet_path))
         if len(bars) != manifest.row_count:
             raise ValueError("canonical row_count does not match manifest")
         if canonical_content_sha256(bars) != manifest.content_sha256:

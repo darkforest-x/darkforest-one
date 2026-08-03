@@ -94,9 +94,9 @@ def update_canonical_bars(
             created_at=created_at,
         )
     else:
-        snapshot = existing_snapshot
-        if snapshot is None:
+        if existing_snapshot is None:
             raise RuntimeError("existing snapshot unexpectedly missing")
+        snapshot = existing_snapshot
 
     return CanonicalUpdateResult(
         before_count=before_count,
