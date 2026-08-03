@@ -21,8 +21,8 @@ phase must satisfy its acceptance gate.
 - [x] Implement idempotent incremental updates
 - [x] Persist canonical Parquet snapshots with manifests
 - [x] Reject gaps, duplicates, malformed OHLCV, stale tails, and unclosed bars
-- [ ] Build the causal MA-density candidate dataset
-- [ ] Add density diagnostics and matched random controls
+- [x] Build the causal MA-density candidate dataset
+- [x] Add density diagnostics and matched random controls
 
 **Gate:** identical inputs produce identical bars, features, candidates, and hashes; no candidate
 can observe a future bar.
