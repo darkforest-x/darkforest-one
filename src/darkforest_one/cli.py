@@ -8,6 +8,11 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from darkforest_one.candidate.ma_density import MaDensityDetector
+from darkforest_one.candidate.service import (
+    build_candidate_artifacts,
+    validate_candidate_artifacts,
+)
+from darkforest_one.candidate.store import CandidateArtifactStore
 from darkforest_one.data.canonical import CanonicalBarStore
 from darkforest_one.data.okx_client import OkxHistoryClient, UrllibJsonTransport
 from darkforest_one.data.service import update_canonical_bars, validate_canonical_bars
@@ -57,6 +62,14 @@ def _canonical_store(config: AppConfig) -> CanonicalBarStore:
     )
 
 
+def _candidate_store(config: AppConfig) -> CandidateArtifactStore:
+    return CandidateArtifactStore(
+        parquet_path=config.candidate.dataset_path,
+        diagnostics_path=config.candidate.diagnostics_path,
+        manifest_path=config.candidate.manifest_path,
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="dfone", description="Darkforest One CLI")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -86,6 +99,26 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _add_config_argument(data_validate)
     data_validate.add_argument("--as-of", help="UTC ISO-8601 cutoff; defaults to current time")
+
+    candidates = subparsers.add_parser(
+        "candidates",
+        help="build or validate the offline causal candidate artifacts",
+    )
+    candidate_subparsers = candidates.add_subparsers(
+        dest="candidate_command",
+        required=True,
+    )
+    candidate_build = candidate_subparsers.add_parser(
+        "build",
+        help="build candidates, diagnostics, and matched controls from canonical bars",
+    )
+    _add_config_argument(candidate_build)
+    candidate_build.add_argument("--source-commit")
+    candidate_validate = candidate_subparsers.add_parser(
+        "validate",
+        help="verify candidate artifacts and their canonical lineage",
+    )
+    _add_config_argument(candidate_validate)
     return parser
 
 
@@ -116,6 +149,26 @@ def _run_data_command(args: argparse.Namespace, config: AppConfig) -> None:
     print(json.dumps(asdict(result), indent=2, sort_keys=True))
 
 
+def _run_candidate_command(args: argparse.Namespace, config: AppConfig) -> None:
+    canonical_store = _canonical_store(config)
+    artifact_store = _candidate_store(config)
+    if args.candidate_command == "validate":
+        manifest = validate_candidate_artifacts(
+            config=config,
+            canonical_store=canonical_store,
+            artifact_store=artifact_store,
+        )
+        print(json.dumps(asdict(manifest), indent=2, sort_keys=True))
+        return
+    result = build_candidate_artifacts(
+        config=config,
+        canonical_store=canonical_store,
+        artifact_store=artifact_store,
+        source_commit=_resolve_source_commit(args.source_commit),
+    )
+    print(json.dumps(asdict(result), indent=2, sort_keys=True))
+
+
 def main() -> None:
     args = build_parser().parse_args()
     config = load_config(Path(args.config))
@@ -128,6 +181,10 @@ def main() -> None:
 
     if args.command == "data":
         _run_data_command(args, config)
+        return
+
+    if args.command == "candidates":
+        _run_candidate_command(args, config)
         return
 
     detector = MaDensityDetector(

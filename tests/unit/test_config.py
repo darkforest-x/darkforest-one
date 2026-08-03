@@ -59,3 +59,36 @@ def test_data_fingerprint_is_scoped_to_data_contract() -> None:
     assert strategy_variant.fingerprint() != config.fingerprint()
     assert strategy_variant.data_fingerprint() == config.data_fingerprint()
     assert data_variant.data_fingerprint() != config.data_fingerprint()
+
+
+def test_candidate_fingerprint_is_scoped_to_candidate_contract() -> None:
+    config = load_config("configs/base.yaml")
+    changed_strategy = config.strategy.model_copy(update={"threshold": 0.25})
+    strategy_variant = config.model_copy(update={"strategy": changed_strategy})
+    changed_candidate = config.candidate.model_copy(update={"control_seed": "another-seed"})
+    candidate_variant = config.model_copy(update={"candidate": changed_candidate})
+
+    assert strategy_variant.candidate_fingerprint() == config.candidate_fingerprint()
+    assert candidate_variant.candidate_fingerprint() != config.candidate_fingerprint()
+
+
+def test_candidate_volatility_window_fails_closed(tmp_path: Path) -> None:
+    raw = yaml.safe_load(Path("configs/base.yaml").read_text(encoding="utf-8"))
+    raw["candidate"]["volatility_lookback_bars"] = 10
+    raw["candidate"]["volatility_min_periods"] = 11
+    path = tmp_path / "invalid-candidate-window.yaml"
+    path.write_text(yaml.safe_dump(raw), encoding="utf-8")
+
+    with pytest.raises(ValidationError, match="cannot exceed"):
+        load_config(path)
+
+
+def test_candidate_artifacts_cannot_overwrite_canonical_data() -> None:
+    config = load_config("configs/base.yaml")
+    candidate = config.candidate.model_copy(
+        update={"dataset_path": config.data.canonical_path}
+    )
+    conflicting = config.model_copy(update={"candidate": candidate})
+
+    with pytest.raises(ValueError, match="cannot overwrite"):
+        validate_config(conflicting)

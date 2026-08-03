@@ -8,6 +8,26 @@ from math import isfinite
 from darkforest_one.domain.candidate import Candidate
 
 
+def ma_density_candidate_id(
+    *,
+    protocol_version: str,
+    symbol: str,
+    timeframe: str,
+    signal_time: datetime,
+    source_version: str,
+) -> str:
+    raw_id = "|".join(
+        (
+            protocol_version,
+            symbol,
+            timeframe,
+            signal_time.isoformat(),
+            source_version,
+        )
+    )
+    return sha256(raw_id.encode("utf-8")).hexdigest()[:24]
+
+
 @dataclass(frozen=True, slots=True)
 class MaDensityDetector:
     bandwidth_atr_max: float
@@ -50,17 +70,14 @@ class MaDensityDetector:
             volatility_score = 1.0 - volatility_percentile / self.volatility_percentile_max
         confidence = max(0.0, min(1.0, (bandwidth_score + volatility_score) / 2.0))
 
-        raw_id = "|".join(
-            (
-                self.protocol_version,
-                symbol,
-                self.timeframe,
-                signal_time.isoformat(),
-                self.source_version,
-            )
-        )
         candidate = Candidate(
-            candidate_id=sha256(raw_id.encode("utf-8")).hexdigest()[:24],
+            candidate_id=ma_density_candidate_id(
+                protocol_version=self.protocol_version,
+                symbol=symbol,
+                timeframe=self.timeframe,
+                signal_time=signal_time,
+                source_version=self.source_version,
+            ),
             protocol_version=self.protocol_version,
             symbol=symbol,
             timeframe=self.timeframe,

@@ -25,6 +25,8 @@ closed canonical bar
   interrupted pair update fails closed on the next read.
 - `features`: produce point-in-time features from available history only.
 - `candidate`: propose opportunities; it does not decide whether to trade.
+  P1 consumes only a verified canonical snapshot and emits a fail-closed Parquet/diagnostics/
+  manifest triple containing point-in-time candidates and matched offline controls.
 - `judgment`: estimate net outcome under the frozen execution protocol.
 - `strategy`: turn a prediction into an accepted or rejected decision.
 - `execution`: replay or simulate positions using shared semantics.
@@ -56,3 +58,21 @@ OKX public history-candles
 Initial history begins at `2024-01-01T00:00:00Z`. Incremental runs request an overlap from the
 last stored candle so a changed exchange row cannot be silently accepted. An identical overlap is
 deduplicated; a conflicting overlap aborts the update.
+
+## Candidate artifact build
+
+```text
+verified canonical snapshot
+  -> fully warmed SMA/EMA + ATR features
+  -> causal rolling normalized-volatility percentile
+  -> deterministic MA-density candidates
+  -> exact-stratum matched random controls (offline only)
+  -> density diagnostics
+  -> atomic Parquet + JSON diagnostics + JSON manifest
+```
+
+The build is offline and never constructs an exchange client. Candidate membership is determined
+before matching and cannot observe a future bar. Control matching is retrospective over the frozen
+snapshot, never reads outcomes, and is kept outside the decision path. Semantic hashes use fixed
+column order, UTC ISO timestamps, and hexadecimal float encodings so lineage does not depend only
+on Parquet bytes. Re-running identical canonical/config/source inputs is a no-op.

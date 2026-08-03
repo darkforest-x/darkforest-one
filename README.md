@@ -31,12 +31,13 @@ closed 15m bars
 P0 establishes the frozen protocol, typed domain contracts, strict fail-closed configuration,
 artifact fingerprints, deterministic candidate baseline, causal replay stream, CI, tests, and CLI.
 P1-A adds public OKX history ingestion, idempotent incremental updates, canonical Parquet
-snapshots, lineage manifests, and strict closed-bar continuity/freshness checks. Candidate-dataset
-construction and matched controls remain the next milestone.
+snapshots, lineage manifests, and strict closed-bar continuity/freshness checks. P1-B adds the
+causal MA-density dataset, deterministic density diagnostics, exact-stratum matched random
+controls, and a second fail-closed artifact manifest. P2 judgment modeling is the next milestone.
 
 ## Local setup
 
-Python 3.11 or 3.12 is recommended.
+Python 3.11 through 3.13 is supported.
 
 ```bash
 python -m venv .venv
@@ -57,6 +58,10 @@ python -m pytest -q
 # Public market data only; no API key is required.
 dfone data update
 dfone data validate
+
+# Offline: reads only the verified canonical snapshot.
+dfone candidates build
+dfone candidates validate
 ```
 
 The equivalent module entry point is `python -m darkforest_one`.
@@ -68,6 +73,7 @@ The equivalent module entry point is `python -m darkforest_one`.
 - [`docs/PROTOCOL.md`](docs/PROTOCOL.md): frozen `df1-eth-15m-short-v1` semantics
 - [`docs/decisions/0001-minimal-causal-core.md`](docs/decisions/0001-minimal-causal-core.md): first architecture decision
 - [`docs/decisions/0002-canonical-okx-data.md`](docs/decisions/0002-canonical-okx-data.md): canonical data decision
+- [`docs/decisions/0003-causal-candidates-and-controls.md`](docs/decisions/0003-causal-candidates-and-controls.md): P1-B candidate and control decision
 - [`AGENTS.md`](AGENTS.md): constraints for future coding agents
 
 ## Safety boundary
