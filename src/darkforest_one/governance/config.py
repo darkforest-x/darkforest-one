@@ -69,6 +69,30 @@ class CandidateConfig(StrictModel):
     version: Literal["ma-density-v1"]
     bandwidth_atr_max: float = Field(gt=0.0)
     volatility_percentile_max: float = Field(ge=0.0, le=1.0)
+    volatility_lookback_bars: int = Field(ge=2)
+    volatility_min_periods: int = Field(ge=2)
+    volatility_buckets: int = Field(ge=2, le=20)
+    matcher_version: Literal["volatility-bucket-random-v1"]
+    controls_per_candidate: Literal[1]
+    control_seed: str = Field(min_length=1, max_length=128)
+    dataset_path: Path
+    diagnostics_path: Path
+    manifest_path: Path
+
+    @model_validator(mode="after")
+    def validate_candidate_artifacts(self) -> Self:
+        if self.volatility_min_periods > self.volatility_lookback_bars:
+            raise ValueError("volatility_min_periods cannot exceed volatility_lookback_bars")
+        paths = (self.dataset_path, self.diagnostics_path, self.manifest_path)
+        if len(set(paths)) != len(paths):
+            raise ValueError("candidate artifact paths must be different")
+        if self.dataset_path.suffix != ".parquet":
+            raise ValueError("candidate dataset_path must end in .parquet")
+        if self.diagnostics_path.suffix != ".json":
+            raise ValueError("candidate diagnostics_path must end in .json")
+        if self.manifest_path.suffix != ".json":
+            raise ValueError("candidate manifest_path must end in .json")
+        return self
 
 
 class StrategyConfig(StrictModel):
@@ -130,6 +154,18 @@ class AppConfig(StrictModel):
         )
         return sha256(payload.encode("utf-8")).hexdigest()
 
+    def candidate_fingerprint(self) -> str:
+        payload = json.dumps(
+            {
+                "protocol_version": self.protocol_version,
+                "market": self.market.model_dump(mode="json"),
+                "candidate": self.candidate.model_dump(mode="json"),
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        return sha256(payload.encode("utf-8")).hexdigest()
+
 
 def validate_config(config: AppConfig) -> None:
     if config.protocol_version != REQUIRED_PROTOCOL:
@@ -142,6 +178,14 @@ def validate_config(config: AppConfig) -> None:
         raise ValueError("v0.1 supports exactly one concurrent position")
     if config.strategy.target_atr <= config.strategy.stop_atr:
         raise ValueError("target_atr must be greater than stop_atr")
+    data_paths = {config.data.canonical_path, config.data.manifest_path}
+    candidate_paths = {
+        config.candidate.dataset_path,
+        config.candidate.diagnostics_path,
+        config.candidate.manifest_path,
+    }
+    if data_paths & candidate_paths:
+        raise ValueError("candidate artifacts cannot overwrite canonical data artifacts")
 
 
 def load_config(path: str | Path) -> AppConfig:

@@ -1,5 +1,6 @@
 from datetime import UTC, datetime
 
+import numpy as np
 import pytest
 
 from darkforest_one.candidate.ma_density import MaDensityDetector
@@ -70,3 +71,28 @@ def test_candidate_id_is_deterministic() -> None:
     )
     assert first is not None and second is not None
     assert first.candidate_id == second.candidate_id
+
+
+def test_density_threshold_boundaries_are_inclusive() -> None:
+    at_boundary = detector().detect(
+        symbol="ETH-USDT-SWAP",
+        signal_time=SIGNAL_TIME,
+        ma_bandwidth_atr=0.35,
+        volatility_percentile=0.40,
+    )
+    above_bandwidth = detector().detect(
+        symbol="ETH-USDT-SWAP",
+        signal_time=SIGNAL_TIME,
+        ma_bandwidth_atr=float(np.nextafter(0.35, np.inf)),
+        volatility_percentile=0.40,
+    )
+    above_volatility = detector().detect(
+        symbol="ETH-USDT-SWAP",
+        signal_time=SIGNAL_TIME,
+        ma_bandwidth_atr=0.35,
+        volatility_percentile=float(np.nextafter(0.40, np.inf)),
+    )
+
+    assert at_boundary is not None
+    assert above_bandwidth is None
+    assert above_volatility is None
