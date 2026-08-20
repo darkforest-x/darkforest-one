@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-ml = ["lightgbm>=4.5", "scikit-learn>=1.5"]
+ml = ["lightgbm>=4.7", "scikit-learn>=1.5"]
 dev = ["pytest>=8.2", "ruff>=0.5", "mypy>=1.10", "pandas-stubs>=2.2", "types-PyYAML>=6.0"]
 
 [project.scripts]

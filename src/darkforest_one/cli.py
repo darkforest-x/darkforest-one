@@ -6,6 +6,7 @@ import subprocess
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from darkforest_one.candidate.ma_density import MaDensityDetector
 from darkforest_one.candidate.service import (
@@ -17,6 +18,9 @@ from darkforest_one.data.canonical import CanonicalBarStore
 from darkforest_one.data.okx_client import OkxHistoryClient, UrllibJsonTransport
 from darkforest_one.data.service import update_canonical_bars, validate_canonical_bars
 from darkforest_one.governance.config import AppConfig, load_config
+
+if TYPE_CHECKING:
+    from darkforest_one.judgment.store import JudgmentArtifactStore
 
 
 def _add_config_argument(parser: argparse.ArgumentParser) -> None:
@@ -70,6 +74,18 @@ def _candidate_store(config: AppConfig) -> CandidateArtifactStore:
     )
 
 
+def _judgment_store(config: AppConfig) -> JudgmentArtifactStore:
+    from darkforest_one.judgment.store import JudgmentArtifactStore
+
+    return JudgmentArtifactStore(
+        labels_path=config.judgment.labels_path,
+        predictions_path=config.judgment.predictions_path,
+        metrics_path=config.judgment.metrics_path,
+        model_path=config.judgment.model_path,
+        manifest_path=config.judgment.manifest_path,
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="dfone", description="Darkforest One CLI")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -119,6 +135,26 @@ def build_parser() -> argparse.ArgumentParser:
         help="verify candidate artifacts and their canonical lineage",
     )
     _add_config_argument(candidate_validate)
+
+    judgment = subparsers.add_parser(
+        "judgment",
+        help="build or validate fixed-protocol labels and walk-forward judgment artifacts",
+    )
+    judgment_subparsers = judgment.add_subparsers(
+        dest="judgment_command",
+        required=True,
+    )
+    judgment_build = judgment_subparsers.add_parser(
+        "build",
+        help="label candidates and run deterministic LightGBM walk-forward evaluation",
+    )
+    _add_config_argument(judgment_build)
+    judgment_build.add_argument("--source-commit")
+    judgment_validate = judgment_subparsers.add_parser(
+        "validate",
+        help="verify and deterministically regenerate judgment artifacts",
+    )
+    _add_config_argument(judgment_validate)
     return parser
 
 
@@ -169,6 +205,34 @@ def _run_candidate_command(args: argparse.Namespace, config: AppConfig) -> None:
     print(json.dumps(asdict(result), indent=2, sort_keys=True))
 
 
+def _run_judgment_command(args: argparse.Namespace, config: AppConfig) -> None:
+    from darkforest_one.judgment.service import (
+        build_judgment_artifacts,
+        validate_judgment_artifacts,
+    )
+
+    canonical_store = _canonical_store(config)
+    candidate_store = _candidate_store(config)
+    artifact_store = _judgment_store(config)
+    if args.judgment_command == "validate":
+        manifest = validate_judgment_artifacts(
+            config=config,
+            canonical_store=canonical_store,
+            candidate_store=candidate_store,
+            artifact_store=artifact_store,
+        )
+        print(json.dumps(asdict(manifest), indent=2, sort_keys=True))
+        return
+    result = build_judgment_artifacts(
+        config=config,
+        canonical_store=canonical_store,
+        candidate_store=candidate_store,
+        artifact_store=artifact_store,
+        source_commit=_resolve_source_commit(args.source_commit),
+    )
+    print(json.dumps(asdict(result), indent=2, sort_keys=True))
+
+
 def main() -> None:
     args = build_parser().parse_args()
     config = load_config(Path(args.config))
@@ -185,6 +249,10 @@ def main() -> None:
 
     if args.command == "candidates":
         _run_candidate_command(args, config)
+        return
+
+    if args.command == "judgment":
+        _run_judgment_command(args, config)
         return
 
     detector = MaDensityDetector(

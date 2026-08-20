@@ -76,3 +76,23 @@ before matching and cannot observe a future bar. Control matching is retrospecti
 snapshot, never reads outcomes, and is kept outside the decision path. Semantic hashes use fixed
 column order, UTC ISO timestamps, and hexadecimal float encodings so lineage does not depend only
 on Parquet bytes. Re-running identical canonical/config/source inputs is a no-op.
+
+## Judgment artifact build
+
+```text
+verified canonical + candidate artifacts
+  -> complete-horizon candidate/control pairs
+  -> frozen next-bar-open labels and separated costs
+  -> purged expanding train/calibration/test folds
+  -> candidate-only deterministic LightGBM models
+  -> OOS predictions + matched-control comparison
+  -> research model + metrics + fail-closed lineage manifest
+```
+
+Labels are allowed to read the future path required by their declared outcome, but model features
+remain the P1 point-in-time snapshot. Train and calibration labels whose availability crosses the
+next temporal boundary are purged; a fold moves forward until its effective sample minimums hold.
+Controls are never model inputs. The artifact set is two Parquet files, metrics JSON, a LightGBM
+text model, and a manifest binding semantic/file hashes to canonical, candidate, configuration,
+dependency-version, source-commit, and cutoff lineage. Validation regenerates labels, predictions,
+metrics, and the final model to prove determinism.

@@ -4,6 +4,10 @@ All notable changes to Darkforest One will be documented here.
 
 ## Unreleased
 
+- Add fixed next-bar-open short labels with ATR exits and separated gross/cost/net returns.
+- Add deterministic, purged LightGBM walk-forward evaluation and matched-control reporting.
+- Add fail-closed P2 artifacts, reproducibility validation, and frozen pre-holdout cutoff.
+- Add `dfone judgment build` and `dfone judgment validate`.
 - Add public OKX 15-minute history ingestion with bounded pagination and retries.
 - Add idempotent incremental canonical-bar updates.
 - Add atomic Parquet snapshots with content and artifact hashes in a JSON manifest.
